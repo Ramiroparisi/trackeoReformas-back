@@ -2,12 +2,12 @@
   "name": "trackeoreformas-back",
   "version": "1.0.0",
   "description": "Tracking app for a cliente. This allows that the owner create an account for his costumers and they can watch the progress of their reform.",
-  "main": "dist/index.js",
+  "main": "dist/app.js",
   "type": "module",
   "scripts": {
-    "dev": "nodemon --exec ts-node src/index.ts",
+    "dev": "nodemon --exec ts-node src/app.ts",
     "build": "tsc",
-    "start": "node dist/index.js",
+    "start": "node dist/app.js",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "repository": {
