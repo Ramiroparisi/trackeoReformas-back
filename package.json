@@ -1,0 +1,55 @@
+{
+  "name": "trackeoreformas-back",
+  "version": "1.0.0",
+  "description": "Tracking app for a cliente. This allows that the owner create an account for his costumers and they can watch the progress of their reform.",
+  "main": "dist/index.js",
+  "type": "module",
+  "scripts": {
+    "dev": "nodemon --exec ts-node src/index.ts",
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Ramiroparisi/trackeoReformas-back.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/Ramiroparisi/trackeoReformas-back/issues"
+  },
+  "homepage": "https://github.com/Ramiroparisi/trackeoReformas-back#readme",
+  "dependencies": {
+    "@mikro-orm/core": "^7.1.7",
+    "@mikro-orm/decorators": "^7.0.11",
+    "@mikro-orm/postgresql": "^7.1.7",
+    "bcrypt": "^6.0.0",
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.6",
+    "dotenv": "^17.4.2",
+    "express": "^5.2.1",
+    "jsonwebtoken": "^9.0.3",
+    "pg": "^8.22.0",
+    "reflect-metadata": "0.2.2"
+  },
+  "devDependencies": {
+    "@types/bcrypt": "^6.0.0",
+    "@types/cookie-parser": "^1.4.10",
+    "@types/cors": "^2.8.19",
+    "@types/express": "^5.0.6",
+    "@types/jsonwebtoken": "^9.0.10",
+    "@types/node": "^26.1.1",
+    "express-validator": "^7.3.2",
+    "nodemon": "^3.1.14",
+    "ts-node": "^10.9.2",
+    "typescript": "^7.0.2"
+  },
+  "mikro-orm": {
+    "configPaths": [
+      "./src/shared/db/mikro-orm.config.ts",
+      "./dist/shared/db/mikro-orm.config.js"
+    ]
+  }
+}
