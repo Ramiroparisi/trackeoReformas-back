@@ -16,7 +16,7 @@ export class Informe extends BaseEntity {
   @Property({ type: 'text' })
   arreglos!: string;
 
-  @Property({ nullable: true })
+  @Property({ type: 'string', nullable: true })
   pdf?: string; // Ruta de guardado para la documentación o el remito en PDF
 
   // El informe está atado a un único proyecto de reforma

@@ -16,11 +16,13 @@ export const sanitizeProyectoInput = (
     direccion: req.body.direccion,
     ciudad: req.body.ciudad,
     pais: req.body.pais,
+    estado: req.body.estado,
+    observaciones: req.body.observaciones,
     fechaInicio: req.body.fechaInicio ? new Date(req.body.fechaInicio) : undefined,
     fechaFin: req.body.fechaFin ? new Date(req.body.fechaFin) : undefined,
     fechaFinEstimada: req.body.fechaFinEstimada ? new Date(req.body.fechaFinEstimada) : undefined,
     porcentajeActual: req.body.porcentajeActual ? Number(req.body.porcentajeActual) : undefined,
-    usuario: req.body.usuario ? Number(req.body.usuario) : undefined, // ID del cliente vinculado
+    usuario: req.body.usuario ? Number(req.body.usuario) : undefined, // ID del clientevinculado
   };
 
   Object.keys(req.body.sanitizedInput).forEach((key) => {
@@ -64,7 +66,8 @@ export const add = async (req: Request, res: Response) => {
     const em = RequestContext.getEntityManager()!;
     const input = req.body.sanitizedInput;
 
-    if (!input.tipoProyecto || !input.presupuesto || !input.direccion || !input.fechaInicio || !input.fechaFinEstimada || !input.usuario) {
+    // ◄ Quitamos !input.presupuesto de la validación obligatoria
+    if (!input.tipoProyecto || !input.direccion || !input.fechaInicio || !input.fechaFinEstimada || !input.usuario) {
       return res.status(400).json({ message: 'Faltan campos obligatorios para el proyecto.' });
     }
 

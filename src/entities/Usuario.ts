@@ -1,39 +1,50 @@
 // src/entities/Usuario.ts
+import { Entity, Property, OneToMany, Enum } from '@mikro-orm/decorators/legacy';
 import { Collection } from '@mikro-orm/core';
-import { Entity, Property, OneToMany } from '@mikro-orm/decorators/legacy';
-import { Proyecto } from './Proyecto.js';
 import { BaseEntity } from '../shared/db/baseEntity.entity.js';
+import { Proyecto } from './Proyecto.js';
+
+
+ export enum TipoUsuario {
+  ADMIN = 'admin',
+  CLIENTE = 'cliente',
+  CLIENTE_EMPRESA = 'cliente_empresa',
+  CONTRATISTA = 'contratista',
+  SUPERVISOR = 'supervisor',
+}
 
 @Entity()
 export class Usuario extends BaseEntity {
-
-  @Property()
+  @Property({ type: 'string' }) 
   nombre!: string;
 
-  @Property()
+  @Property({ type: 'string' })
   apellido!: string;
 
-  @Property({ unique: true })
+  @Property({ type: 'string', unique: true, nullable: true })
   dni!: string;
 
-  @Property({ unique: true })
+  @Property({ type: 'string', unique: true })
   mailCuenta!: string;
 
-  @Property()
+  @Property({ type: 'string', nullable: true })
   mailPersonal!: string;
 
-  @Property({ unique: true })
+  @Property({ type: 'string', unique: true, nullable: true })
   cuit!: string;
 
-  @Property()
+  @Property({ type: 'string' })
   contrasena!: string;
 
-  @Property()
+  @Property({ type: 'string', nullable: true })
   telefono!: string;
 
-  @Property()
+  @Property({ type: 'string', nullable: true })
   direccion!: string;
 
-  @OneToMany(() => Proyecto, (proyecto: Proyecto) => proyecto.usuario)
+  @Enum(() => TipoUsuario)
+  tipo!: TipoUsuario;
+
+  @OneToMany(() => Proyecto, (proyecto: Proyecto) => proyecto.usuario, { nullable: true })
   proyectos = new Collection<Proyecto>(this);
 }

@@ -1,0 +1,5 @@
+### Crear el usuario Administrador inicial
+POST http://localhost:4000/api/auth/seed-admin
+Content-Type: application/json
+
+{}

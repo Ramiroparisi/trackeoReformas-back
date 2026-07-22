@@ -10,6 +10,7 @@ import path from 'path';
 
 // Este es el enrutador global de la app 
 import { appRouter } from './routes/index.routes.js'; 
+import { usuarioRouter } from './routes/Usuario.routes.js';
 
 const app = express();
 const __filename = fileURLToPath(import.meta.url);
@@ -48,6 +49,7 @@ async function bootstrap() {
 
     // Enrutador principal de la API de seguimiento
     app.use('/api', appRouter);
+    app.use('/api/usuarios', usuarioRouter);
 
     // Manejo de rutas no encontradas
     app.use((_, res) => {

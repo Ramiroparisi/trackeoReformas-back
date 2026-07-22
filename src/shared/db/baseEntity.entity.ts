@@ -1,17 +1,15 @@
-import { PrimaryKey, Property } from '@mikro-orm/decorators/legacy';
-import { OptionalProps } from '@mikro-orm/core';
+// src/shared/db/baseEntity.entity.ts
+import { Entity, PrimaryKey, Property } from '@mikro-orm/decorators/legacy';
 
+@Entity({ abstract: true })
 export abstract class BaseEntity {
-  
-  [OptionalProps]?: 'fechaCreacion' | 'fechaActualizacion' | 'id';
-
-  @PrimaryKey()
+  // Le indicamos explícitamente el tipo a MikroORM para solucionar el error de metadata
+  @PrimaryKey({ type: 'integer' }) 
   id!: number;
 
-  @Property()
-  fechaCreacion: Date = new Date();
+  @Property({ type: 'datetime' })
+  fechaCreacion = new Date();
 
-  @Property({ onUpdate: () => new Date() })
-  fechaActualizacion: Date = new Date();
-
+  @Property({ type: 'datetime', onUpdate: () => new Date() })
+  fechaActualizacion = new Date();
 }

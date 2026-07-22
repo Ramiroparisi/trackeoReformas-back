@@ -8,7 +8,7 @@ export class Multimedia extends BaseEntity {
   @Property({ type: 'text' })
   url!: string; // Enlace de Cloudinary o YouTube
 
-  @Property()
+  @Property({ type: 'string' })
   tipo!: 'imagen' | 'video'; // Útil para discriminar renderizados dinámicos en Next.js
 
   // Cada registro multimedia pertenece estrictamente a una actualización o informe

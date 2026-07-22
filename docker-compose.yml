@@ -1,13 +1,11 @@
-version: '3.8'
-
 services:
   postgres_db:
     image: postgres:15-alpine
     container_name: novara_db_local
     environment:
-      POSTGRES_USER: BDD_USER
-      POSTGRES_PASSWORD: BDD_PASSWORD
-      POSTGRES_DB: APP_TRACKEO_REFORMAS
+      POSTGRES_USER: ${DOCKER_POSTGRES_USER}
+      POSTGRES_PASSWORD: ${DOCKER_POSTGRES_PASSWORD}
+      POSTGRES_DB: ${DOCKER_POSTGRES_DB}
     ports:
       - "5432:5432"
     volumes:

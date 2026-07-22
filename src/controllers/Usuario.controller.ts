@@ -1,7 +1,8 @@
 // src/controllers/Usuario.controller.ts
 import type { NextFunction, Request, Response } from 'express';
 import { RequestContext } from '@mikro-orm/core';
-import { Usuario } from '../entities/Usuario.js';
+import { TipoUsuario, Usuario } from '../entities/Usuario.js';
+import { hashPassword } from '../shared/utils/password.utils.js';
 
 export const sanitizeUsuarioInput = (
   req: Request,
@@ -18,6 +19,7 @@ export const sanitizeUsuarioInput = (
     contrasena: req.body.contrasena,
     telefono: req.body.telefono,
     direccion: req.body.direccion,
+    tipo: req.body.tipo,
   };
   
   Object.keys(req.body.sanitizedInput).forEach((key) => {
@@ -139,5 +141,66 @@ export const remove = async (req: Request, res: Response) => {
   } catch (error: unknown) {
     const errorMessage = error instanceof Error ? error.message : 'Error desconocido';
     res.status(500).json({ message: errorMessage });
+  }
+};
+
+// src/controllers/Usuario.controller.ts
+export const crearCliente = async (req: Request, res: Response) => {
+  try {
+    const em = RequestContext.getEntityManager()!;
+    const { nombre, apellido, mailCuenta, contrasena, dni, telefono, cuit, mailPersonal } = req.body;
+
+    // 1. Validar presencia de campos requeridos
+    if (!nombre || !apellido || !mailCuenta || !contrasena) {
+      return res.status(400).json({ 
+        message: 'Nombre, apellido, mailCuenta y contrasena son obligatorios.' 
+      });
+    }
+
+    // 2. Verificar duplicados
+    const existeUsuario = await em.findOne(Usuario, { mailCuenta: mailCuenta.toLowerCase().trim() });
+    if (existeUsuario) {
+      return res.status(409).json({ 
+        message: 'Ya existe un usuario registrado con ese correo.' 
+      });
+    }
+
+    // 3. Encriptar contraseña segura
+    const contrasenaHash = await hashPassword(contrasena);
+
+    // 4. Instanciar usuario asignando tipo CLIENTE y fallbacks para campos requeridos
+
+const nuevoCliente = em.create(Usuario, {
+  nombre: nombre.trim(),
+  apellido: apellido.trim(),
+  mailCuenta: mailCuenta.toLowerCase().trim(),
+  contrasena: contrasenaHash,
+  tipo: TipoUsuario.CLIENTE,
+  dni: dni?.trim() || null,
+  mailPersonal: mailPersonal?.toLowerCase().trim() || mailCuenta.toLowerCase().trim(),
+  cuit: cuit?.trim() || null,
+  telefono: telefono?.trim() || null,
+} as any);
+
+    await em.persist(nuevoCliente).flush();
+
+    return res.status(201).json({
+      message: 'Cliente creado exitosamente',
+      data: {
+        id: nuevoCliente.id,
+        nombre: nuevoCliente.nombre,
+        apellido: nuevoCliente.apellido,
+        mailCuenta: nuevoCliente.mailCuenta,
+        tipo: nuevoCliente.tipo,
+      },
+    });
+
+  } catch (error: any) {
+    // ◄ ESTE LOG MOSTRARÁ LA CAUSA REAL EN LA TERMINAL DEL BACKEND
+    console.error('ERROR AL CREAR CLIENTE EN BACKEND:', error);
+
+    return res.status(500).json({ 
+      message: error.message || 'Error interno al crear el cliente.',
+    });
   }
 };

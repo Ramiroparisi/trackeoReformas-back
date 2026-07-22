@@ -1,3 +1,4 @@
+// src/auth/auth.controller.ts
 import type { Request, Response } from 'express';
 import { RequestContext } from '@mikro-orm/core';
 import jwt from 'jsonwebtoken';
@@ -20,23 +21,39 @@ export const login = async (req: Request, res: Response) => {
       return res.status(401).json({ message: 'Credenciales inválidas' });
     }
 
+    // ◄ Clave secreta con fallback de seguridad para evitar el error secretOrPrivateKey
+    const jwtSecret = process.env.JWT_SECRET || 'secreto_provisorio_novara_2026';
+
+    // ◄ Generamos el JWT firmado con expiración explícita
     const token = jwt.sign(
-      { id: usuario.id, nombre: usuario.nombre, apellido: usuario.apellido }, 
-      process.env.JWT_SECRET!
+      { 
+        id: usuario.id, 
+        nombre: usuario.nombre, 
+        apellido: usuario.apellido, 
+        tipo: usuario.tipo 
+      }, 
+      jwtSecret,
+      { expiresIn: '7d' } // Expira en 7 días
     );
     
     const diez_a = 10 * 365 * 24 * 60 * 60 * 1000; 
     res.cookie('token', token, {
       httpOnly: true, 
-      secure: true,
-      sameSite: 'none', 
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax', 
       maxAge: diez_a,
       path: '/',
     });
 
+    // ◄ Retornamos la info para la redirección en Next.js
     res.status(200).json({ 
       message: 'Login exitoso', 
-      usuario: { id: usuario.id, nombre: usuario.nombre, apellido: usuario.apellido } 
+      usuario: { 
+        id: usuario.id, 
+        nombre: usuario.nombre, 
+        apellido: usuario.apellido, 
+        tipo: usuario.tipo 
+      } 
     });
   } catch (error: any) {
     res.status(500).json({ message: error.message });
@@ -53,8 +70,9 @@ export const verifyToken = (req: AuthRequest, res: Response) => {
 export const logout = (req: Request, res: Response) => {
   res.clearCookie('token', {
     httpOnly: true,
-    secure: true,
-    sameSite: 'none',
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
     path: '/'
   });
-  return res.status(200).json({ message: "Sesión cerrada" })};
+  return res.status(200).json({ message: "Sesión cerrada" });
+};

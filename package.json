@@ -5,7 +5,7 @@
   "main": "dist/app.js",
   "type": "module",
   "scripts": {
-    "dev": "nodemon --exec ts-node src/app.ts",
+    "dev": "nodemon --watch src --ext ts,json --exec tsx src/app.ts",
     "build": "tsc",
     "start": "node dist/app.js",
     "test": "echo \"Error: no test specified\" && exit 1"
@@ -24,7 +24,9 @@
   "dependencies": {
     "@mikro-orm/core": "^7.1.7",
     "@mikro-orm/decorators": "^7.0.11",
+    "@mikro-orm/sql-highlighter": "1.0.1",
     "@mikro-orm/postgresql": "^7.1.7",
+    "@mikro-orm/seeder": "^7.1.7",
     "bcrypt": "^6.0.0",
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.6",
@@ -44,6 +46,7 @@
     "express-validator": "^7.3.2",
     "nodemon": "^3.1.14",
     "ts-node": "^10.9.2",
+    "tsx": "^4.23.1",
     "typescript": "^7.0.2"
   },
   "mikro-orm": {
