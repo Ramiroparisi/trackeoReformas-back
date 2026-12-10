@@ -20,6 +20,10 @@ export const sanitizeUsuarioInput = (
     telefono: req.body.telefono,
     direccion: req.body.direccion,
     tipo: req.body.tipo,
+    puedeEliminarProyecto: req.body.puedeEliminarProyecto,
+    puedeEliminarInforme: req.body.puedeEliminarInforme,
+    puedeEditarProyecto: req.body.puedeEditarProyecto,
+    puedeEditarInforme: req.body.puedeEditarInforme,
   };
   
   Object.keys(req.body.sanitizedInput).forEach((key) => {
@@ -58,6 +62,14 @@ export const getUsuarioById = async (req: Request, res: Response) => {
   }
 };
 
+// Pone en false los 4 permisos del usuario
+const quitarPermisos = (usuario: Usuario) => {
+  usuario.puedeEliminarProyecto = false;
+  usuario.puedeEliminarInforme = false;
+  usuario.puedeEditarProyecto = false;
+  usuario.puedeEditarInforme = false;
+};
+
 export const add = async (req: Request, res: Response) => {
   try {
     const em = RequestContext.getEntityManager()!;
@@ -88,6 +100,10 @@ export const add = async (req: Request, res: Response) => {
     }
 
     const nuevoUsuario = em.create(Usuario, input);
+    // Clientes y empleados arrancan sin permisos; al empleado se los habilita el admin con update
+    if (nuevoUsuario.tipo !== TipoUsuario.ADMIN) {
+      quitarPermisos(nuevoUsuario);
+    }
     await em.persist(nuevoUsuario).flush();
     
     res.status(201).json({ message: 'Usuario creado', data: nuevoUsuario });
@@ -109,6 +125,10 @@ export const update = async (req: Request, res: Response) => {
     }    
     
     em.assign(usuarioToUpdate, input);
+    // El cliente nunca tiene permisos; los del empleado los define el admin desde las checkboxes
+    if (usuarioToUpdate.tipo === TipoUsuario.CLIENTE) {
+      quitarPermisos(usuarioToUpdate);
+    }
     await em.flush();
     
     res.status(200).json({ 

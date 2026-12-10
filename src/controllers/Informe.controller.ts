@@ -3,6 +3,7 @@ import type { NextFunction, Request, Response } from 'express';
 import { RequestContext } from '@mikro-orm/core';
 import { Informe } from '../entities/Informe.js';
 import { Proyecto } from '../entities/Proyecto.js';
+import type { AuthRequest } from '../shared/middleware/auth.middleware.js';
 
 export const sanitizeInformeInput = (
   req: Request,
@@ -53,7 +54,7 @@ export const getInformeById = async (req: Request, res: Response) => {
   }
 };
 
-export const add = async (req: Request, res: Response) => {
+export const add = async (req: AuthRequest, res: Response) => {
   try {
     const em = RequestContext.getEntityManager()!;
     const input = req.body.sanitizedInput;
@@ -67,7 +68,8 @@ export const add = async (req: Request, res: Response) => {
       return res.status(404).json({ message: 'La obra vinculada no existe.' });
     }
 
-    const nuevoInforme = em.create(Informe, input);
+    // El autor sale del token, nunca del body
+    const nuevoInforme = em.create(Informe, { ...input, usuario: req.usuario!.id });
     await em.persist(nuevoInforme).flush();
 
     res.status(201).json({ message: 'Informe añadido correctamente', data: nuevoInforme });
